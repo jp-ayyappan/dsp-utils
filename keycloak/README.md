@@ -1,6 +1,12 @@
 # Keycloak Admin Tools
 
-Comprehensive Python tool for managing Keycloak realms, clients, users, and attributes.
+Two complementary tools:
+
+- **`keycloak_admin.py`** — manage a single realm: list/update clients, users,
+  redirect URIs, audiences, passwords, user attributes. Kubectl-style verbs.
+- **`compare_realms.py`** — recursively snapshot and diff two realms through
+  the admin REST API. Use it to verify a migrated / re-provisioned realm
+  matches the original, or to spot drift between environments.
 
 Follows OpenCLI/kubectl command patterns for intuitive hierarchical commands.
 
@@ -236,6 +242,90 @@ python keycloak_admin.py interactive
 - **URL:** https://keycloak.acme.com/admin/acme-realm/console/
 - **Realm:** acme-realm
 - **Access Level:** realm-admin
+
+## compare_realms.py
+
+Recursively walks two realms through the admin REST API, normalizes UUIDs and
+server-generated timestamps, and prints a structured diff. Exits 0 on equality,
+1 on differences.
+
+### What it fetches per realm
+
+Clients (including `realm-management` with its `authorizationSettings`),
+their protocol mappers, default / optional client scopes, scope mappings,
+service-account realm and client role bindings, authorization services;
+realm roles with composite roles; groups (with attributes and sub-groups);
+client scopes with protocol mappers; user federation providers with LDAP
+sub-mappers; authentication flows; identity providers; realm-default
+client scopes.
+
+### Credential references
+
+`--admin-user` and `--admin-password` accept any of:
+
+- `env:VAR_NAME` — resolved from environment variable
+- `op://vault/item/field` — resolved via 1Password CLI (`op` must be logged in)
+- a literal string (fine for usernames, discouraged for passwords)
+
+### Examples
+
+Two realms on the same server, shared admin creds pulled from 1Password:
+
+```bash
+source venv/bin/activate
+python compare_realms.py \
+  --left  https://keycloak.example.com/realms/dsp \
+  --right https://keycloak.example.com/realms/dsp-v2 \
+  --admin-user     op://Private/KC-Admin/username \
+  --admin-password op://Private/KC-Admin/password \
+  --op-account acme.1password.com \
+  --insecure            # if the server uses an internal CA
+```
+
+Different servers, separate credentials per side:
+
+```bash
+python compare_realms.py \
+  --left             https://kc-stg.example.com/realms/dsp \
+  --left-admin-user  admin \
+  --left-admin-password  env:KC_STG_PWD \
+  --right            https://kc-prd.example.com/realms/dsp \
+  --right-admin-user admin \
+  --right-admin-password env:KC_PRD_PWD
+```
+
+Dump a single normalized snapshot to stdout (useful for git-tracked golden
+files) — omit `--right`:
+
+```bash
+python compare_realms.py \
+  --left https://keycloak.example.com/realms/dsp \
+  --admin-user admin --admin-password env:KC_PWD \
+  --output-dir ./snapshots
+```
+
+### How differences are reported
+
+`deepdiff`'s tree view, rendered per change type. Example output:
+
+```
+✗ 4 difference(s) between dsp@kc.example.com and dsp-v2@kc.example.com
+
+--- dictionary_item_added (2) ---
+  + clients[0].attributes.standard.token.exchange.enabled: "true"
+  + clients[3].protocolMappers[4]: {"name":"dsp-sdk-exchange-audience", ...}
+
+--- values_changed (1) ---
+  clients[5].protocolMappers[0].config.included.client.audience
+      LEFT : https://platform-product.dsp-dev-green.virtru.com
+      RIGHT: (moved to included.custom.audience)
+
+--- dictionary_item_removed (1) ---
+  - clients[12]: {"clientId":"dsp-windows-filewatcher", ...}
+```
+
+Paths use the order lists are fetched in (clients sorted by `clientId`,
+mappers by name, etc.) so the index stays stable between runs.
 
 ## Legal & Trademarks
 
