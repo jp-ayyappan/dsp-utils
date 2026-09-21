@@ -1,6 +1,6 @@
 # Virtru Data Security Platform gRPC API Postman Collection
 
-Comprehensive Postman collection for interacting with Virtru Data Security Platform gRPC endpoints via gRPC-gateway.
+Comprehensive Postman collection for interacting with Virtru Data Security Platform gRPC endpoints via ConnectRPC (HTTP/JSON).
 
 ## Quick Start
 
@@ -160,7 +160,7 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
   - ❌ Wrong: `platform.acme.com:443`
   - ✅ Correct: `https://platform.acme.com:443`
 - Verify you have a valid `auth_token` (run "Get Access Token" first)
-- Check if gRPC-gateway is enabled on your Data Security Platform instance
+- Check if ConnectRPC HTTP endpoints are enabled on your Data Security Platform instance
 
 ### Connection Refused
 
@@ -202,7 +202,7 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 
 ## Services Included
 
-**Total: 151 endpoints across 16 services** (HTTP/gRPC-gateway accessible)
+**Total: 151 endpoints across 16 services** (HTTP/ConnectRPC accessible)
 
 ### 1. Authentication (3 endpoints)
 - Get Access Token (Password Grant, Client Credentials)
@@ -286,7 +286,7 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 
 ---
 
-**Note:** One service is gRPC-only: `shared.v2.SharedService`. All other services listed above support HTTP/JSON via gRPC-gateway.
+**Note:** One service is gRPC-only: `shared.v2.SharedService`. All other services listed above support HTTP/JSON via ConnectRPC.
 
 ## Proto Files
 
@@ -341,8 +341,8 @@ To add new endpoints or update existing ones:
 
 ## Version History
 
-- **v1.1** (2026-02-10) - Fixed gRPC-gateway URLs and documentation
-  - Corrected all service paths to use gRPC-gateway format
+- **v1.1** (2026-02-10) - Fixed ConnectRPC URLs and documentation
+  - Corrected all service paths to use ConnectRPC format
   - Added complete variable documentation
   - Clarified authentication flow
   - Improved troubleshooting guide

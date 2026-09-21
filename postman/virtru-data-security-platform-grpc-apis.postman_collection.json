@@ -4765,7 +4765,7 @@
                 "Watch"
               ]
             },
-            "description": "Watch health status of a service (streaming).\n\nNOTE: This is a streaming endpoint and may not work well via HTTP/gRPC-gateway.\nReturns continuous health status updates."
+            "description": "Watch health status of a service (streaming).\n\nNOTE: This is a streaming endpoint and may not work well via HTTP/ConnectRPC.\nReturns continuous health status updates."
           },
           "response": []
         }

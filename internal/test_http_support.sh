@@ -54,7 +54,7 @@ test_endpoint() {
   fi
 }
 
-echo "=== Testing Services Without Explicit HTTP Annotations ==="
+echo "=== Testing Services via ConnectRPC HTTP Endpoints (No HTTP annotations required) ==="
 echo ""
 
 # Policy Actions
