@@ -202,7 +202,7 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 
 ## Services Included
 
-**Total: 151 endpoints across 16 services** (HTTP/ConnectRPC accessible)
+**Total: 153 endpoints across 18 services** (HTTP/ConnectRPC accessible)
 
 ### 1. Authentication (3 endpoints)
 - Get Access Token (Password Grant, Client Credentials)
@@ -283,6 +283,12 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 
 ### 15. Health Check Service (3 endpoints)
 - Check, List, Watch (service health monitoring)
+
+### 16. License Service (1 endpoint)
+- GetLicenseState (DSP license state info)
+
+### 17. Binary TDF Rewrap Service (1 endpoint)
+- Rewrap (Binary TDF compact-object key rewrap)
 
 ---
 

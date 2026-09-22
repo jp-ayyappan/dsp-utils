@@ -90,6 +90,12 @@ test_endpoint "shared.v2.SharedService" "GetMyEntitlements" true
 # Certificate Service
 test_endpoint "virtru.policy.certificates.v1.CertificateService" "ListCertificatesByNamespace" true
 
+# License Service (no auth)
+test_endpoint "license.v1.LicenseService" "GetLicenseState" false
+
+# Binary TDF Rewrap Service
+test_endpoint "kas.binarytdf.v2.BinaryTDFRewrapService" "Rewrap" true
+
 # Health Check (no auth)
 test_endpoint "grpc.health.v1.Health" "Check" false
 

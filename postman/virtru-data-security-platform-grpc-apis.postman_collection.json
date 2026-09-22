@@ -4770,6 +4770,88 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "16. License Service",
+      "item": [
+        {
+          "name": "Get License State",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/license.v1.LicenseService/GetLicenseState",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "license.v1.LicenseService",
+                "GetLicenseState"
+              ]
+            },
+            "description": "Get current license state of the DSP instance (Active, Enforced, or Grace Period)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "17. Binary TDF Rewrap Service",
+      "item": [
+        {
+          "name": "Rewrap Binary TDF",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{auth_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client_public_key\": \"\",\n  \"key_access_cbor\": \"\",\n  \"items\": [],\n  \"version\": 1,\n  \"metadata_cbor\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/kas.binarytdf.v2.BinaryTDFRewrapService/Rewrap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kas.binarytdf.v2.BinaryTDFRewrapService",
+                "Rewrap"
+              ]
+            },
+            "description": "Rewrap compact-object key material for Binary TDF objects."
+          },
+          "response": []
+        }
+      ]
     }
   ]
 }
