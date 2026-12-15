@@ -18,47 +18,36 @@ Comprehensive Postman collection for interacting with Virtru Data Security Platf
 3. Select "Link" tab
 4. Paste this URL:
    ```
-   https://raw.githubusercontent.com/your-username/your-repo/main/postman/virtru-data-security-platform-grpc-apis.postman_collection.json
+   https://raw.githubusercontent.com/jp-ayyappan/dsp-utils/main/postman/virtru-data-security-platform-grpc-apis.postman_collection.json
    ```
 5. Click "Continue" → "Import"
 
 **Option C: Clone the repository**
 ```bash
-git clone https://github.com/your-username/your-repo.git
-cd your-repo/postman
+git clone https://github.com/jp-ayyappan/dsp-utils.git
+cd dsp-utils/postman
 # Then use Option A to import the local file
 ```
 
 ### 2. Configure Variables
 
-Click on the collection → **Variables** tab and set these values:
+Create and select a Postman environment for each DSP instance:
 
-| Variable | Description | Example | Required |
-|----------|-------------|---------|----------|
-| `base_url` | gRPC server address (**include protocol**) | `https://platform.acme.com:443` | ✅ Yes |
-| `keycloak_url` | Keycloak base URL | `https://keycloak.acme.com` | ✅ Yes |
-| `keycloak_realm` | Keycloak realm name | `acme-realm` | ✅ Yes |
-| `keycloak_client_id` | OAuth public client ID | `public-client` | ✅ Yes |
-| `keycloak_username` | Your username | `your-username` | ✅ Yes |
-| `keycloak_password` | Your password | `your-password` | ✅ Yes |
-| `auth_token` | Access token (auto-populated) | *Auto-set by "Get Access Token"* | ⚙️ Auto |
-| `refresh_token` | Refresh token (auto-populated) | *Auto-set by "Get Access Token"* | ⚙️ Auto |
-| `token_expires_at` | Token expiry timestamp (auto-populated) | *Auto-set by "Get Access Token"* | ⚙️ Auto |
-
-**⚠️ Important:**
-- The `base_url` **must include the protocol** (`http://` or `https://`). Without it, Postman defaults to `http://` which causes connection errors.
-- Only set the first 6 variables manually. The auth tokens auto-populate when you authenticate.
+| Variable | Value |
+|----------|-------|
+| `base_url` | Platform URL with scheme and no trailing slash, for example `https://platform.example.com` |
+| `client_id` | Public OAuth client registered for Postman on this instance’s identity provider |
+| `oauth_scope` | Defaults to `openid`. Add `offline_access` if your client supports refresh tokens. |
 
 ### 3. Authenticate
 
-1. Navigate to **Authentication** folder in the collection
-2. Run **"Get Access Token (Password Grant)"**
-3. Verify the response populates: `auth_token`, `refresh_token`, `token_expires_at`
+1. Run **Authentication → Discover platform**. Check that the test passes. It reads `/.well-known/opentdf-configuration` and saves `authorization_endpoint` and `token_endpoint` in the active environment.
+2. Open the collection’s **Authorization** tab. Register the exact **Callback URL** shown there as a sign-in redirect URI on your Okta or Keycloak client. The collection uses Authorization Code with PKCE (SHA-256) and no client secret.
+3. Click **Get New Access Token**, sign in through the browser, then click **Use Token**. API requests inherit this token. Use Postman’s OAuth refresh feature if your provider issued a refresh token; otherwise sign in again.
 
-**That's it!** All subsequent requests will automatically:
-- Use your `auth_token` for authentication
-- Refresh the token when it expires (via pre-request script)
-- No manual token management needed
+Repeat discovery and select a new token when you switch environments. If you imported an older version, remove its saved passwords and tokens; the collection no longer reads `keycloak_*` or `auth_token` variables.
+
+**Service accounts:** For a separate client registered for `client_secret_post`, set local `service_client_id` and `service_client_secret` values, then run **Get Access Token (Client Credentials)** after discovery. To use the returned `access_token`, select Bearer Token on a copy of the collection and reference a local variable containing that token. This flow does not replace your browser session.
 
 ### 4. Make Your First Request
 
@@ -159,7 +148,7 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 - **Most common:** Missing protocol in `base_url`
   - ❌ Wrong: `platform.acme.com:443`
   - ✅ Correct: `https://platform.acme.com:443`
-- Verify you have a valid `auth_token` (run "Get Access Token" first)
+- Verify you selected a valid access token for this environment in collection Authorization.
 - Check if ConnectRPC HTTP endpoints are enabled on your Data Security Platform instance
 
 ### Connection Refused
@@ -176,10 +165,9 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 **Problem:** `UNAUTHENTICATED` or `PERMISSION_DENIED`
 
 **Solutions:**
-- Verify `auth_token` is set and valid
-- Check token hasn't expired (should auto-refresh)
-- Ensure user has required permissions in Keycloak
-- Try running "Get Access Token" again
+- If sign-in fails with `redirect_uri`, compare Postman’s Callback URL with the client’s registered sign-in URI.
+- For `UNAUTHENTICATED`, rerun discovery and use a fresh access token for the selected platform.
+- For `PERMISSION_DENIED`, check that the signed-in user has the DSP role needed for the request.
 
 ### Invalid Request
 
@@ -202,11 +190,11 @@ Try **Policy Service → Namespaces → List Namespaces** to verify everything w
 
 ## Services Included
 
-**Total: 153 endpoints across 18 services** (HTTP/ConnectRPC accessible)
+The collection contains 150 DSP API requests plus two authentication helpers.
 
-### 1. Authentication (3 endpoints)
-- Get Access Token (Password Grant, Client Credentials)
-- Refresh Token
+### 1. Authentication (2 requests)
+- Discover platform
+- Get Access Token (Client Credentials)
 
 ### 2. Policy Service (102 endpoints)
 

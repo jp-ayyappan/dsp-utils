@@ -1,69 +1,21 @@
 {
   "info": {
     "name": "Virtru Data Security Platform gRPC APIs",
-    "description": "Comprehensive collection for interacting with Virtru Data Security Platform gRPC endpoints.\n\n**Services Included:**\n- Authentication (Keycloak OAuth)\n- Policy Service (Namespaces, Attributes, Values, Subject Mappings, Resource Mappings, Subject Condition Sets, Key Access Servers)\n- KAS Service (Rewrap, PublicKey)\n- Wellknown Service (Configuration)\n- Authorization Service (Decisions, DecisionsByToken, Entitlements)\n- Entity Resolution Service (CreateEntityChainFromJwt, ResolveEntities)\n- Shared Service (GetMyEntitlements, TransformToICTDF, TransformToZTDF)\n- Tagging PDP Service (v2)\n- Policy Artifact Service (v1)\n- NanoTDF Rewrap Service (v1)\n\n- Policy Actions Service\n- Policy Registered Resources Service\n- Policy Key Management Service\n- Policy Obligations Service\n- Authorization Service v2\n- Entity Resolution Service v2\n- Config Service (KAS, Outlook, Secure Viewer, Tagging PDP)\n- Web Admin Config Service\n- Certificate Service\n- Version Service\n- Health Check Service\n\n**Authentication:**\n1. Configure Keycloak variables in the Variables tab\n2. Run 'Get Access Token' request to authenticate\n3. Token is automatically saved and used for all subsequent requests\n4. Token auto-refresh on expiry",
+    "description": "Comprehensive collection for interacting with Virtru Data Security Platform gRPC endpoints.\n\n**Services Included:**\n- Authentication (OAuth 2.0)\n- Policy Service (Namespaces, Attributes, Values, Subject Mappings, Resource Mappings, Subject Condition Sets, Key Access Servers)\n- KAS Service (Rewrap, PublicKey)\n- Wellknown Service (Configuration)\n- Authorization Service (Decisions, DecisionsByToken, Entitlements)\n- Entity Resolution Service (CreateEntityChainFromJwt, ResolveEntities)\n- Shared Service (GetMyEntitlements, TransformToICTDF, TransformToZTDF)\n- Tagging PDP Service (v2)\n- Policy Artifact Service (v1)\n- NanoTDF Rewrap Service (v1)\n\n- Policy Actions Service\n- Policy Registered Resources Service\n- Policy Key Management Service\n- Policy Obligations Service\n- Authorization Service v2\n- Entity Resolution Service v2\n- Config Service (KAS, Outlook, Secure Viewer, Tagging PDP)\n- Web Admin Config Service\n- Certificate Service\n- Version Service\n- Health Check Service\n\n**Authentication:** Select a Postman environment, run Discover platform, then use Get New Access Token and Use Token in collection Authorization.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "base_url",
-      "value": "localhost:8080",
+      "value": "http://localhost:8080",
       "type": "string",
-      "description": "gRPC server address (host:port)"
+      "description": "Platform URL including scheme, without a trailing slash"
     },
     {
-      "key": "keycloak_url",
-      "value": "https://keycloak.acme.com",
+      "key": "oauth_scope",
+      "value": "openid",
       "type": "string",
-      "description": "Keycloak base URL"
-    },
-    {
-      "key": "keycloak_realm",
-      "value": "acme-realm",
-      "type": "string",
-      "description": "Keycloak realm name"
-    },
-    {
-      "key": "keycloak_client_id",
-      "value": "public-client",
-      "type": "string",
-      "description": "OAuth client ID"
-    },
-    {
-      "key": "keycloak_username",
-      "value": "",
-      "type": "string",
-      "description": "Your username"
-    },
-    {
-      "key": "keycloak_password",
-      "value": "",
-      "type": "string",
-      "description": "Your password"
-    },
-    {
-      "key": "keycloak_client_secret",
-      "value": "",
-      "type": "string",
-      "description": "Client secret for client credentials flow"
-    },
-    {
-      "key": "auth_token",
-      "value": "",
-      "type": "string",
-      "description": "Access token (auto-populated)"
-    },
-    {
-      "key": "token_expires_at",
-      "value": "0",
-      "type": "string",
-      "description": "Token expiry timestamp (auto-populated)"
-    },
-    {
-      "key": "refresh_token",
-      "value": "",
-      "type": "string",
-      "description": "Refresh token (auto-populated)"
+      "description": "Scopes for interactive login"
     },
     {
       "key": "use_tls",
@@ -91,194 +43,99 @@
     }
   ],
   "auth": {
-    "type": "bearer",
-    "bearer": [
+    "type": "oauth2",
+    "oauth2": [
       {
-        "key": "token",
-        "value": "{{auth_token}}",
+        "key": "grant_type",
+        "value": "authorization_code_with_pkce",
+        "type": "string"
+      },
+      {
+        "key": "challengeAlgorithm",
+        "value": "S256",
+        "type": "string"
+      },
+      {
+        "key": "authUrl",
+        "value": "{{authorization_endpoint}}",
+        "type": "string"
+      },
+      {
+        "key": "accessTokenUrl",
+        "value": "{{token_endpoint}}",
+        "type": "string"
+      },
+      {
+        "key": "clientId",
+        "value": "{{client_id}}",
+        "type": "string"
+      },
+      {
+        "key": "scope",
+        "value": "{{oauth_scope}}",
+        "type": "string"
+      },
+      {
+        "key": "client_authentication",
+        "value": "body",
+        "type": "string"
+      },
+      {
+        "key": "useBrowser",
+        "value": true,
+        "type": "boolean"
+      },
+      {
+        "key": "redirect_uri",
+        "value": "https://oauth.pstmn.io/v1/browser-callback",
+        "type": "string"
+      },
+      {
+        "key": "addTokenTo",
+        "value": "header",
         "type": "string"
       }
     ]
   },
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "exec": [
-          "// Auto-refresh token if expired",
-          "const tokenExpiresAt = parseInt(pm.collectionVariables.get('token_expires_at') || '0');",
-          "const now = Date.now();",
-          "",
-          "if (now >= tokenExpiresAt) {",
-          "    console.log('Token expired or missing, refreshing...');",
-          "    ",
-          "    const keycloakUrl = pm.collectionVariables.get('keycloak_url');",
-          "    const realm = pm.collectionVariables.get('keycloak_realm');",
-          "    const clientId = pm.collectionVariables.get('keycloak_client_id');",
-          "    const username = pm.collectionVariables.get('keycloak_username');",
-          "    const password = pm.collectionVariables.get('keycloak_password');",
-          "    ",
-          "    if (!username || !password) {",
-          "        console.log('Username or password not set, skipping auto-refresh');",
-          "        return;",
-          "    }",
-          "    ",
-          "    const tokenUrl = `${keycloakUrl}/realms/${realm}/protocol/openid-connect/token`;",
-          "    ",
-          "    pm.sendRequest({",
-          "        url: tokenUrl,",
-          "        method: 'POST',",
-          "        header: {",
-          "            'Content-Type': 'application/x-www-form-urlencoded'",
-          "        },",
-          "        body: {",
-          "            mode: 'urlencoded',",
-          "            urlencoded: [",
-          "                { key: 'grant_type', value: 'password' },",
-          "                { key: 'client_id', value: clientId },",
-          "                { key: 'username', value: username },",
-          "                { key: 'password', value: password }",
-          "            ]",
-          "        }",
-          "    }, (err, response) => {",
-          "        if (err) {",
-          "            console.error('Failed to refresh token:', err);",
-          "            return;",
-          "        }",
-          "        ",
-          "        const jsonResponse = response.json();",
-          "        if (jsonResponse.access_token) {",
-          "            pm.collectionVariables.set('auth_token', jsonResponse.access_token);",
-          "            ",
-          "            const expiresIn = jsonResponse.expires_in || 300;",
-          "            const expiresAt = Date.now() + (expiresIn * 1000) - 60000; // 1 min buffer",
-          "            pm.collectionVariables.set('token_expires_at', expiresAt.toString());",
-          "            ",
-          "            console.log('Token refreshed successfully');",
-          "        }",
-          "    });",
-          "}"
-        ]
-      }
-    }
-  ],
   "item": [
     {
       "name": "Authentication",
       "item": [
         {
-          "name": "Get Access Token (Password Grant)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Save access token to collection variable",
-                  "const jsonData = pm.response.json();",
-                  "",
-                  "if (jsonData.access_token) {",
-                  "    pm.collectionVariables.set('auth_token', jsonData.access_token);",
-                  "    ",
-                  "    // Calculate expiry time",
-                  "    const expiresIn = jsonData.expires_in || 300;",
-                  "    const expiresAt = Date.now() + (expiresIn * 1000) - 60000; // 1 min buffer",
-                  "    pm.collectionVariables.set('token_expires_at', expiresAt.toString());",
-                  "    ",
-                  "    console.log('Access token saved successfully');",
-                  "    console.log('Token expires in:', expiresIn, 'seconds');",
-                  "    ",
-                  "    pm.test('Token obtained successfully', function () {",
-                  "        pm.expect(jsonData.access_token).to.exist;",
-                  "    });",
-                  "} else {",
-                  "    console.error('No access token in response');",
-                  "    pm.test('Token request failed', function () {",
-                  "        pm.expect.fail('No access_token in response');",
-                  "    });",
-                  "}"
-                ]
-              }
-            }
-          ],
+          "name": "Discover platform",
           "request": {
             "auth": {
               "type": "noauth"
             },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded"
-              }
-            ],
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "grant_type",
-                  "value": "password",
-                  "type": "text"
-                },
-                {
-                  "key": "client_id",
-                  "value": "{{keycloak_client_id}}",
-                  "type": "text"
-                },
-                {
-                  "key": "username",
-                  "value": "{{keycloak_username}}",
-                  "type": "text"
-                },
-                {
-                  "key": "password",
-                  "value": "{{keycloak_password}}",
-                  "type": "text"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{keycloak_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token",
-              "host": [
-                "{{keycloak_url}}"
-              ],
-              "path": [
-                "realms",
-                "{{keycloak_realm}}",
-                "protocol",
-                "openid-connect",
-                "token"
-              ]
-            },
-            "description": "Get OAuth access token using password grant.\n\n**Required Variables:**\n- `keycloak_url`: Keycloak base URL\n- `keycloak_realm`: Realm name\n- `keycloak_client_id`: OAuth client ID\n- `keycloak_username`: Your username\n- `keycloak_password`: Your password\n\n**Auto-saves token** to `auth_token` variable for use in all requests."
+            "method": "GET",
+            "url": "{{base_url}}/.well-known/opentdf-configuration",
+            "description": "Load OAuth endpoints for the active Postman environment."
           },
-          "response": []
-        },
-        {
-          "name": "Get Access Token (Client Credentials)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const jsonData = pm.response.json();",
+                  "pm.environment.unset('authorization_endpoint');",
+                  "pm.environment.unset('token_endpoint');",
                   "",
-                  "if (jsonData.access_token) {",
-                  "    pm.collectionVariables.set('auth_token', jsonData.access_token);",
-                  "    ",
-                  "    const expiresIn = jsonData.expires_in || 300;",
-                  "    const expiresAt = Date.now() + (expiresIn * 1000) - 60000;",
-                  "    pm.collectionVariables.set('token_expires_at', expiresAt.toString());",
-                  "    ",
-                  "    console.log('Client credentials token saved');",
-                  "    pm.test('Token obtained', () => pm.expect(jsonData.access_token).to.exist);",
-                  "}"
+                  "pm.test('DSP returned both OAuth endpoints', () => {",
+                  "    pm.response.to.have.status(200);",
+                  "    const { idp } = pm.response.json();",
+                  "    pm.expect(idp.authorization_endpoint).to.be.a('string').and.not.empty;",
+                  "    pm.expect(idp.token_endpoint).to.be.a('string').and.not.empty;",
+                  "    pm.environment.set('authorization_endpoint', idp.authorization_endpoint);",
+                  "    pm.environment.set('token_endpoint', idp.token_endpoint);",
+                  "});"
                 ]
               }
             }
           ],
+          "response": []
+        },
+        {
+          "name": "Get Access Token (Client Credentials)",
           "request": {
             "auth": {
               "type": "noauth"
@@ -300,111 +157,23 @@
                 },
                 {
                   "key": "client_id",
-                  "value": "{{keycloak_client_id}}",
+                  "value": "{{service_client_id}}",
                   "type": "text"
                 },
                 {
                   "key": "client_secret",
-                  "value": "{{keycloak_client_secret}}",
+                  "value": "{{service_client_secret}}",
                   "type": "text"
                 }
               ]
             },
-            "url": {
-              "raw": "{{keycloak_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token",
-              "host": [
-                "{{keycloak_url}}"
-              ],
-              "path": [
-                "realms",
-                "{{keycloak_realm}}",
-                "protocol",
-                "openid-connect",
-                "token"
-              ]
-            },
-            "description": "Get OAuth access token using client credentials grant.\n\n**Use this for:**\n- Service accounts\n- Machine-to-machine authentication\n\n**Required Variables:**\n- `keycloak_client_id`: Service account client ID\n- `keycloak_client_secret`: Client secret"
-          },
-          "response": []
-        },
-        {
-          "name": "Refresh Token",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const jsonData = pm.response.json();",
-                  "",
-                  "if (jsonData.access_token) {",
-                  "    pm.collectionVariables.set('auth_token', jsonData.access_token);",
-                  "    ",
-                  "    if (jsonData.refresh_token) {",
-                  "        pm.collectionVariables.set('refresh_token', jsonData.refresh_token);",
-                  "    }",
-                  "    ",
-                  "    const expiresIn = jsonData.expires_in || 300;",
-                  "    const expiresAt = Date.now() + (expiresIn * 1000) - 60000;",
-                  "    pm.collectionVariables.set('token_expires_at', expiresAt.toString());",
-                  "    ",
-                  "    console.log('Token refreshed');",
-                  "    pm.test('Token refreshed', () => pm.expect(jsonData.access_token).to.exist);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/x-www-form-urlencoded"
-              }
-            ],
-            "body": {
-              "mode": "urlencoded",
-              "urlencoded": [
-                {
-                  "key": "grant_type",
-                  "value": "refresh_token",
-                  "type": "text"
-                },
-                {
-                  "key": "client_id",
-                  "value": "{{keycloak_client_id}}",
-                  "type": "text"
-                },
-                {
-                  "key": "refresh_token",
-                  "value": "{{refresh_token}}",
-                  "type": "text"
-                }
-              ]
-            },
-            "url": {
-              "raw": "{{keycloak_url}}/realms/{{keycloak_realm}}/protocol/openid-connect/token",
-              "host": [
-                "{{keycloak_url}}"
-              ],
-              "path": [
-                "realms",
-                "{{keycloak_realm}}",
-                "protocol",
-                "openid-connect",
-                "token"
-              ]
-            },
-            "description": "Refresh an existing access token.\n\n**Required:**\n- Previous token request must have returned a refresh_token\n- Refresh token must not be expired"
+            "url": "{{token_endpoint}}",
+            "description": "For service clients registered for client_secret_post. Use the returned access_token as a bearer token. This request does not change the interactive OAuth session."
           },
           "response": []
         }
       ],
-      "description": "Authentication requests for obtaining OAuth tokens from Keycloak.\n\n**Quick Start:**\n1. Set credentials in Variables tab\n2. Run 'Get Access Token (Password Grant)'\n3. Token is auto-saved and used for all API calls\n\n**Auto-Refresh:**\nThe collection automatically refreshes expired tokens before each request."
+      "description": "Discover the identity provider before using collection OAuth or the optional service client request."
     },
     {
       "name": "Policy Service",
@@ -4810,16 +4579,6 @@
         {
           "name": "Rewrap Binary TDF",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{auth_token}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "POST",
             "header": [
               {
